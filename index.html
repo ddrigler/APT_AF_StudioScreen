@@ -37,11 +37,19 @@ html, body, * {
 <script src="app.js"></script>
 
 <script>
+// Reload only when the site answers, so a network blip never leaves the
+// TV stuck on a browser error page.
+function safeReload() {
+  fetch("./playlist.json?t=" + Date.now(), { cache: "no-store" })
+    .then(r => { if (r.ok) window.location.reload(); })
+    .catch(() => {});
+}
+
 // --- AUTO REFRESH (every 30 minutes) ---
 const REFRESH_INTERVAL = 30 * 60 * 1000;
 
-setTimeout(() => {
-  location.reload(true);
+setInterval(() => {
+  safeReload();
 }, REFRESH_INTERVAL);
 
 
@@ -49,7 +57,7 @@ setTimeout(() => {
 setTimeout(() => {
   const stage = document.getElementById("stage");
   if (!stage || stage.children.length === 0) {
-    location.reload(true);
+    safeReload();
   }
 }, 10000);
 
